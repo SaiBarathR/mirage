@@ -5,6 +5,9 @@ let usage = """
       Mirage                      run the app
       Mirage --selftest           create a temporary virtual display for a few seconds,
                                   check modes, live changes and Keep Awake, then remove it
+      Mirage --selftest-arrangement
+                                  mirroring and main display with two temporary displays;
+                                  briefly moves the main display, then restores it
       Mirage --render-ui <dir>    render the window to PNGs (light and dark) in <dir>
       Mirage --version            print the version
       Mirage --help               show this help
@@ -20,6 +23,8 @@ let flags = arguments.filter { $0.hasPrefix("--") }
 switch flags.first {
 case "--selftest":
     MainActor.assumeIsolated { SelfTest.run() }
+case "--selftest-arrangement":
+    MainActor.assumeIsolated { SelfTest.run(arrangement: true) }
 case "--render-ui":
     guard let index = arguments.firstIndex(of: "--render-ui"), index + 1 < arguments.count else {
         print(usage)

@@ -65,12 +65,13 @@ final class ModePlanTests: XCTestCase {
         let plan = ModePlan(config: config)
         XCTAssertGreaterThan(plan.sizes.count, 4)
         for size in plan.sizes {
-            XCTAssertEqual(size.aspectRatio, 16.0 / 9.0, accuracy: 0.02, "\(size)")
-            XCTAssertEqual(size.width % 2, 0)
-            XCTAssertEqual(size.height % 2, 0)
+            XCTAssertEqual(size.aspectRatio, 16.0 / 9.0, accuracy: 0.002, "\(size)")
+            XCTAssertEqual(size.width % 8, 0)
             XCTAssertLessThanOrEqual(size.width * 2, ModePlan.comfortablePixelDimension)
         }
         XCTAssertTrue(plan.sizes.contains(Resolution(width: 960, height: 540)))
+        XCTAssertTrue(plan.sizes.contains(Resolution(width: 1200, height: 675)), "exact 16:9, matching macOS's own size")
+        XCTAssertTrue(plan.sizes.contains(Resolution(width: 2160, height: 1215)))
         XCTAssertTrue(plan.sizes.contains(Resolution(width: 2880, height: 1620)))
         XCTAssertFalse(plan.sizes.contains(Resolution(width: 4800, height: 2700)), "would need 9600 px at 2x")
     }

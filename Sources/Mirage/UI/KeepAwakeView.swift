@@ -95,6 +95,7 @@ struct KeepAwakeView: View {
                                 }
                             }
                         }
+                        .accessibilityLabel(config.name)
                         .disabled(!value.enabled)
                     }
                 }
@@ -108,6 +109,7 @@ struct KeepAwakeView: View {
                             Note("Lets the Mac sleep as usual while it isn't plugged in.")
                         }
                     }
+                    .accessibilityLabel("Pause on battery power")
                     .disabled(!value.enabled)
                 }
                 Note("Keep Awake stops idle sleep only. Choosing Sleep from the Apple menu still sleeps the Mac. With the lid closed, macOS keeps a Mac awake only while it's plugged in and has a display connected, and a virtual display counts.")

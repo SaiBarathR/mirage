@@ -8,6 +8,7 @@ private `CGVirtualDisplay` API and keeps displays awake while one is connected.
 - Build: `swift build`
 - Unit tests: `swift test` (MirageCore only)
 - End-to-end on real hardware: `.build/debug/Mirage --selftest`. It creates a temporary display for about 15 s.
+  `--selftest-arrangement` adds mirroring and main-display checks; it moves the main display briefly.
 - UI snapshots without Screen Recording: `.build/debug/Mirage --render-ui <dir>`. Review them in light and dark, at
   the minimum window size and with tall windows, before calling UI work done.
 - App bundle: `./scripts/build-app.sh` (`--native`, `--install`, `--debug`).

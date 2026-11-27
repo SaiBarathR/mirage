@@ -90,6 +90,7 @@ there may be no display at all.
 swift build
 swift test                                  # core logic (MirageCore)
 .build/debug/Mirage --selftest              # end-to-end check on this Mac (see below)
+.build/debug/Mirage --selftest-arrangement  # mirroring and main display (moves the main display briefly)
 .build/debug/Mirage --render-ui /tmp/ui     # renders the window to PNGs, light and dark
 ./scripts/build-app.sh --native             # quick single-architecture bundle
 ```
@@ -97,6 +98,8 @@ swift test                                  # core logic (MirageCore)
 `--selftest` creates a temporary 1280 × 720 display for about fifteen seconds. It checks connection, modes,
 placement, live changes, reconnects, recovery, the reconnect cooldown and Keep Awake, then removes the display. It
 uses a throwaway settings file. Don't run it while you depend on your current displays over a remote session.
+`--selftest-arrangement` covers mirroring in both directions and "make this the main display" with two temporary
+displays. It moves the main display for a few seconds, then checks that every display is back where it started.
 
 Releases are cut from a tag by GitHub Actions; see [docs/releasing.md](docs/releasing.md).
 

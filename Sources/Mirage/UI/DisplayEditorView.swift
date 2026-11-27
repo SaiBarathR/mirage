@@ -77,21 +77,26 @@ struct DisplayEditorView: View {
             Spacer(minLength: 12)
             Toggle("Connected", isOn: Binding(
                 get: { manager.isActive(id) },
-                set: { on in
-                    if on {
-                        manager.connect(id)
-                    } else if actions.confirmDisconnect(id) {
-                        manager.disconnect(id)
-                    }
-                }
+                set: { setConnection($0) }
             ))
             .toggleStyle(.switch)
             .labelsHidden()
             .controlSize(.large)
             .disabled(!manager.isSupported)
             .help(manager.isActive(id) ? "Disconnect the display" : "Connect the display")
+            // This large hidden-label switch exposes no press action to
+            // VoiceOver on its own (found by testing), so give it one.
+            .accessibilityAction { setConnection(!manager.isActive(id)) }
         }
         .padding(.vertical, 6)
+    }
+
+    private func setConnection(_ on: Bool) {
+        if on {
+            manager.connect(id)
+        } else if actions.confirmDisconnect(id) {
+            manager.disconnect(id)
+        }
     }
 
     @ViewBuilder private func statusLine(_ phase: ConnectedDisplay.Phase?) -> some View {
@@ -240,12 +245,14 @@ struct DisplayEditorView: View {
                          : "Draws \(value.pixelSize) pixels, one per point. Turn on HiDPI for sharp text.")
                 }
             }
+            .accessibilityLabel("HiDPI (Retina)")
             Toggle(isOn: config.includeScaledModes) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Offer scaled sizes")
                     Note("Adds smaller and larger sizes of the same shape, so the display can be rescaled from System Settings like a built-in screen.")
                 }
             }
+            .accessibilityLabel("Offer scaled sizes")
             VStack(alignment: .leading, spacing: 8) {
                 Text("Extra sizes")
                 if value.additionalResolutions.isEmpty {
@@ -433,6 +440,7 @@ struct DisplayEditorView: View {
                     Note("The menu bar and Dock move to it, and new windows open on it.")
                 }
             }
+            .accessibilityLabel("Make this the main display")
             ForEach(issues.filter { $0.field == .mirror }) { IssueText(issue: $0) }
         }
     }
@@ -447,6 +455,7 @@ struct DisplayEditorView: View {
                     Note("Virtual displays only exist while Mirage is running.")
                 }
             }
+            .accessibilityLabel("Connect when Mirage starts")
             Toggle(isOn: config.keepsAwake) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Counts for Keep Awake")
@@ -455,6 +464,7 @@ struct DisplayEditorView: View {
                          : "While this display is connected, Keep Awake stops the displays from sleeping.")
                 }
             }
+            .accessibilityLabel("Counts for Keep Awake")
         }
     }
 

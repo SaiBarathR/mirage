@@ -18,7 +18,8 @@ Open an issue and include:
 4. Check UI changes with `Mirage --render-ui <dir>` (light and dark, at the minimum window size and with tall
    windows).
 5. Changes to how displays are created or arranged need a run of `Mirage --selftest` on a Mac. It adds a temporary
-   display for about fifteen seconds.
+   display for about fifteen seconds. Changes to mirroring or the main display also need
+   `Mirage --selftest-arrangement`, which moves the main display for a few seconds.
 6. Open a pull request describing what changed and why. CI must pass.
 
 By contributing you agree that your contributions are licensed under the MIT License.

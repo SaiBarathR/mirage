@@ -70,3 +70,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: ./dist/Mirage.app/Contents/MacOS/Mirage --selftest
+
+      - name: Mirroring and main display self-test (informational)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: ./dist/Mirage.app/Contents/MacOS/Mirage --selftest-arrangement

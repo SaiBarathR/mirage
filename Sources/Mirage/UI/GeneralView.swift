@@ -19,6 +19,7 @@ struct GeneralView: View {
                         Note("Brings your virtual displays back after a restart. Displays set to connect when Mirage starts come up right away.")
                     }
                 }
+                .accessibilityLabel("Start Mirage at login")
                 if login.needsApproval {
                     HStack(spacing: 8) {
                         Label("macOS needs you to allow Mirage in Login Items.", systemImage: "exclamationmark.triangle.fill")
@@ -68,6 +69,7 @@ struct GeneralView: View {
                         Note("Once a day, Mirage asks GitHub for the latest release. Nothing is downloaded or installed.")
                     }
                 }
+                .accessibilityLabel("Check for updates automatically")
                 HStack(spacing: 12) {
                     updateStatus
                     Spacer(minLength: 8)

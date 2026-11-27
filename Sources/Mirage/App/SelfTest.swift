@@ -7,12 +7,12 @@ import MirageCore
 /// It uses a throwaway settings file, so the user's displays are untouched.
 @MainActor
 enum SelfTest {
-    static func run() {
+    static func run(arrangement: Bool = false) {
         setvbuf(stdout, nil, _IOLBF, 0)
         let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)
         Task { @MainActor in
-            let passed = await perform()
+            let passed = arrangement ? await performArrangement() : await perform()
             exit(passed ? 0 : 1)
         }
         app.run()
@@ -185,6 +185,127 @@ enum SelfTest {
         check(keepAwake.decision.level == nil
               && !assertionExists(type: KeepAwakeLevel.display.assertionType, nameContaining: "Mirage Self-Test"),
               "Keep Awake lets go once no virtual display is connected")
+
+        print(failures == 0 ? "\nAll checks passed." : "\n\(failures) check\(failures == 1 ? "" : "s") failed.")
+        return failures == 0
+    }
+
+    /// `Mirage --selftest-arrangement`: mirroring both ways and the main
+    /// display, using two temporary displays. Mirroring involves only those
+    /// two; "make main" briefly takes main from the current main display and
+    /// hands it back. The run checks that every other display ends up where
+    /// it started.
+    static func performArrangement() async -> Bool {
+        check(VirtualDisplay.isAvailable, "macOS offers the private virtual display API")
+        guard VirtualDisplay.isAvailable else { return false }
+
+        let others = SystemDisplays.onlineIDs()
+        let before = Dictionary(uniqueKeysWithValues: others.map { ($0, CGDisplayBounds($0)) })
+        let originalMain = CGMainDisplayID()
+
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("mirage-selftest-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = ConfigStore(fileURL: directory.appendingPathComponent("configuration.json"))
+        func display(_ name: String) -> DisplayConfig {
+            DisplayConfig(name: name, resolution: Resolution(width: 1280, height: 720), hiDPI: true,
+                          includeScaledModes: false, connectAtLaunch: false)
+        }
+        let a = display("Mirage Test A"), b = display("Mirage Test B")
+        let manager = DisplayManager(store: store, configuration: MirageConfiguration(displays: [a, b]))
+
+        func apply(_ id: UUID, _ change: (inout DisplayConfig) -> Void) async -> ApplyKind {
+            var config = manager.config(id)!
+            change(&config)
+            manager.update(config)
+            let kind = manager.pendingApply(id)
+            manager.applyChanges(id)
+            _ = await wait(6) { manager.phase(id) == .connected }
+            await settle(1.0)
+            return kind
+        }
+
+        manager.connect(a.id)
+        manager.connect(b.id)
+        let up = await wait(8) { manager.phase(a.id) == .connected && manager.phase(b.id) == .connected }
+        check(up, "connects two temporary displays")
+        guard up, var aID = manager.displayID(for: a.id), let bID = manager.displayID(for: b.id),
+              let bUUID = SystemDisplays.uuid(for: bID)
+        else {
+            manager.disconnectAll()
+            return false
+        }
+
+        // A shows B's picture, then stops
+        var kind = await apply(a.id) { $0.mirror = MirrorSetting(kind: .mirrorsTarget, targetUUID: bUUID, targetName: b.name) }
+        check(kind == .arrangement, "turning on mirroring is an arrangement change")
+        check(CGDisplayMirrorsDisplay(aID) == bID, "Show another display here: A mirrors B")
+        _ = await apply(a.id) { $0.mirror = .off }
+        check(CGDisplayMirrorsDisplay(aID) == kCGNullDirectDisplay && CGDisplayMirrorsDisplay(bID) == kCGNullDirectDisplay,
+              "turning mirroring off gives A its own picture back")
+
+        // B shows A's picture; disconnecting A gives B its own back
+        _ = await apply(a.id) { $0.mirror = MirrorSetting(kind: .targetMirrorsThis, targetUUID: bUUID, targetName: b.name) }
+        check(CGDisplayMirrorsDisplay(bID) == aID, "Show this display on another: B mirrors A")
+        manager.disconnect(a.id)
+        _ = await wait(5) { !SystemDisplays.isOnline(aID) }
+        await settle(0.8)
+        check(SystemDisplays.isOnline(bID) && CGDisplayMirrorsDisplay(bID) == kCGNullDirectDisplay,
+              "disconnecting A leaves B on, showing its own picture")
+
+        // Main display, and handing it back
+        var reset = manager.config(a.id)!
+        reset.mirror = .off
+        manager.update(reset)
+        manager.connect(a.id)
+        _ = await wait(8) { manager.phase(a.id) == .connected }
+        await settle(0.5)
+        aID = manager.displayID(for: a.id) ?? 0
+        let gap = CGDisplayBounds(others.first { $0 != originalMain } ?? originalMain).origin
+        let mainOrigin = CGDisplayBounds(originalMain).origin
+        kind = await apply(a.id) { $0.becomesMainDisplay = true }
+        check(kind == .arrangement, "making a display main is an arrangement change")
+        check(CGMainDisplayID() == aID, "Make this the main display: A is main")
+        if let other = others.first(where: { $0 != originalMain }) {
+            let nowMain = CGDisplayBounds(originalMain).origin, nowOther = CGDisplayBounds(other).origin
+            check(nowOther.x - nowMain.x == gap.x - mainOrigin.x && nowOther.y - nowMain.y == gap.y - mainOrigin.y,
+                  "the other displays keep their arrangement while A is main")
+        }
+        _ = await apply(a.id) { $0.becomesMainDisplay = false }
+        check(CGMainDisplayID() == originalMain, "turning it off hands main back to the display that had it")
+
+        // A display that mirrors another can't also be main
+        var invalid = manager.config(a.id)!
+        invalid.mirror = MirrorSetting(kind: .mirrorsTarget, targetUUID: bUUID)
+        invalid.becomesMainDisplay = true
+        manager.update(invalid)
+        manager.applyChanges(a.id)
+        await settle(0.5)
+        check(manager.problems[a.id] != nil && CGMainDisplayID() == originalMain
+              && CGDisplayMirrorsDisplay(aID) == kCGNullDirectDisplay,
+              "mirroring another display and being main together is refused")
+
+        // Clean up and confirm nothing else moved
+        manager.disconnectAll()
+        _ = await wait(5) { !SystemDisplays.isOnline(aID) && !SystemDisplays.isOnline(bID) }
+        await settle(1.0)
+        if CGMainDisplayID() != originalMain {
+            // Safety net: put the original main back at the origin.
+            var transaction: CGDisplayConfigRef?
+            if CGBeginDisplayConfiguration(&transaction) == .success, let transaction {
+                let offset = CGDisplayBounds(originalMain).origin
+                for id in SystemDisplays.onlineIDs() {
+                    let origin = CGDisplayBounds(id).origin
+                    CGConfigureDisplayOrigin(transaction, id, Int32(origin.x - offset.x), Int32(origin.y - offset.y))
+                }
+                CGCompleteDisplayConfiguration(transaction, .forSession)
+            }
+        }
+        let restored = others.allSatisfy { id in
+            !SystemDisplays.isOnline(id) || CGDisplayBounds(id) == before[id]
+        }
+        check(CGMainDisplayID() == originalMain && restored,
+              "every other display is back where it started, and the same display is main")
 
         print(failures == 0 ? "\nAll checks passed." : "\n\(failures) check\(failures == 1 ? "" : "s") failed.")
         return failures == 0

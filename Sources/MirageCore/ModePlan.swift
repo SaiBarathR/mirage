@@ -67,19 +67,21 @@ public struct ModePlan: Equatable, Sendable {
         self.preferred = Mode(resolution: base, refreshRate: config.refreshRate)
     }
 
-    /// Same-shape sizes around `base`, with even dimensions and widths on a
-    /// multiple of 8, that fit a comfortable framebuffer.
+    /// Same-shape sizes around `base`, with the long side on a multiple of 8
+    /// and the short side rounded to the exact shape (1200 × 675, as macOS's
+    /// own scaled sizes do, so the mode list has no near-duplicates), that
+    /// fit a comfortable framebuffer.
     static func scaledSizes(of base: Resolution, scale: Int) -> [Resolution] {
         let aspect = base.aspectRatio
         guard aspect > 0 else { return [] }
         return scaledFactors.compactMap { factor in
             var width = Int((Double(base.width) * factor / 8).rounded()) * 8
-            var height = Int((Double(width) / aspect / 2).rounded()) * 2
+            var height = Int((Double(width) / aspect).rounded())
             if base.isPortrait {
                 // Round on the long (vertical) side instead, so portrait
                 // ladders mirror the landscape ones.
                 height = Int((Double(base.height) * factor / 8).rounded()) * 8
-                width = Int((Double(height) * aspect / 2).rounded()) * 2
+                width = Int((Double(height) * aspect).rounded())
             }
             let size = Resolution(width: width, height: height)
             let pixels = size.scaled(by: scale)
