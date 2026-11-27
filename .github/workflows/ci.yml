@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: macos-15
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      # The default toolchain on the runner image can lag behind the Swift
+      # tools version the package declares.
+      - name: Select the newest installed Xcode
+        run: |
+          newest="$(ls -d /Applications/Xcode_*.app 2>/dev/null \
+            | sed 's|.*/Xcode_||; s|\.app$||' | sort -V | tail -1)"
+          if [ -n "$newest" ]; then
+            sudo xcode-select -s "/Applications/Xcode_${newest}.app"
+          fi
+          swift --version
+
+      - name: Build
+        run: swift build
+
+      - name: Run the unit tests
+        run: swift test
+
+      - name: Build the universal app bundle
+        run: ./scripts/build-app.sh
+
+      - name: Verify architectures, icon, ad-hoc signature and version
+        run: |
+          app="dist/Mirage.app"
+          executable="$app/Contents/MacOS/Mirage"
+          test "$(lipo -archs "$executable" | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//')" = "arm64 x86_64"
+          test -s "$app/Contents/Resources/AppIcon.icns"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          test "$(codesign --display --verbose=2 "$app" 2>&1 | sed -n 's/^Signature=//p')" = "adhoc"
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+          "$executable" --version | grep -qx "Mirage $version (.*)"
+
+      - name: Render the UI headlessly
+        run: |
+          ./dist/Mirage.app/Contents/MacOS/Mirage --render-ui /tmp/mirage-ui
+          for name in studio studio-minimum keep-awake general welcome; do
+            test -s "/tmp/mirage-ui/$name-light.png"
+            test -s "/tmp/mirage-ui/$name-dark.png"
+          done
+
+      - name: Upload the UI renders
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-renders
+          path: /tmp/mirage-ui
+          if-no-files-found: ignore
+
+      # Whether a hosted runner's WindowServer lets apps create virtual
+      # displays is unknown, so this end-to-end check is informational: it
+      # reports, but doesn't fail the build.
+      - name: Virtual display self-test (informational)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: ./dist/Mirage.app/Contents/MacOS/Mirage --selftest
