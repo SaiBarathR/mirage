@@ -19,9 +19,10 @@ workflow refuses to overwrite an existing release or asset.
 2. **Write the release notes** at `docs/releases/v<version>.md`. The workflow publishes this file verbatim as the
    release body, so it has to make sense to someone who has never seen the repository.
 
-3. **Run the checks on a Mac.** `swift test`, then `Mirage --selftest` on real hardware: it adds a temporary display
-   for about fifteen seconds, so not on a Mac you're using remotely through a virtual display. CI can't be relied on
-   to run the self-test, because hosted runners may not allow virtual displays.
+3. **Check that CI is green on the commit you'll tag.** CI runs `swift test` and also `Mirage --selftest`, which
+   passes on GitHub's macOS 15 runners. The self-test step is informational (it can't fail the build), so read its
+   log for "All checks passed". Running `--selftest` on your own Mac as well is worthwhile, but it adds a temporary
+   display for about fifteen seconds, so not on a Mac you're using remotely through a virtual display.
 
 4. **Validate locally** before tagging:
 

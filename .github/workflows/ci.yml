@@ -63,9 +63,9 @@ jobs:
           path: /tmp/mirage-ui
           if-no-files-found: ignore
 
-      # Whether a hosted runner's WindowServer lets apps create virtual
-      # displays is unknown, so this end-to-end check is informational: it
-      # reports, but doesn't fail the build.
+      # Hosted macOS 15 runners do let apps create virtual displays (all
+      # checks passed on the first run), but a runner image change could take
+      # that away, so this end-to-end check reports without failing the build.
       - name: Virtual display self-test (informational)
         continue-on-error: true
         timeout-minutes: 3
