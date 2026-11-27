@@ -22,7 +22,9 @@ workflow refuses to overwrite an existing release or asset.
 3. **Check that CI is green on the commit you'll tag.** CI runs `swift test` and also `Mirage --selftest`, which
    passes on GitHub's macOS 15 runners. The self-test step is informational (it can't fail the build), so read its
    log for "All checks passed". Running `--selftest` on your own Mac as well is worthwhile, but it adds a temporary
-   display for about fifteen seconds, so not on a Mac you're using remotely through a virtual display.
+   display for about fifteen seconds, so not on a Mac you're using remotely through a virtual display. If mirroring
+   or the main display changed, also run `Mirage --selftest-arrangement` on a real Mac; CI can't, because mirroring
+   hangs on GitHub's virtual machines.
 
 4. **Validate locally** before tagging:
 

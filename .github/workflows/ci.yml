@@ -71,7 +71,6 @@ jobs:
         timeout-minutes: 3
         run: ./dist/Mirage.app/Contents/MacOS/Mirage --selftest
 
-      - name: Mirroring and main display self-test (informational)
-        continue-on-error: true
-        timeout-minutes: 3
-        run: ./dist/Mirage.app/Contents/MacOS/Mirage --selftest-arrangement
+      # `--selftest-arrangement` is not run here: turning on mirroring hangs
+      # on GitHub's virtual machines (it passes on real Macs), and a timed-out
+      # step fails the run even when it's marked continue-on-error.

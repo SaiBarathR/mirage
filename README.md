@@ -100,6 +100,7 @@ placement, live changes, reconnects, recovery, the reconnect cooldown and Keep A
 uses a throwaway settings file. Don't run it while you depend on your current displays over a remote session.
 `--selftest-arrangement` covers mirroring in both directions and "make this the main display" with two temporary
 displays. It moves the main display for a few seconds, then checks that every display is back where it started.
+Run it on a real Mac: mirroring hangs on GitHub's virtual machines, so CI runs only `--selftest`.
 
 Releases are cut from a tag by GitHub Actions; see [docs/releasing.md](docs/releasing.md).
 
