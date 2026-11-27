@@ -7,7 +7,7 @@ import SwiftUI
 /// the command line can't get; drawing our own views doesn't.
 @MainActor
 enum Snapshots {
-    private final class SnapshotWindow: NSWindow {
+    final class SnapshotWindow: NSWindow {
         // Let the window be taller than the screen, so long forms render whole.
         override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
     }
@@ -123,8 +123,8 @@ enum Snapshots {
         exit(0)
     }
 
-    private static func makeEnvironment(_ configuration: MirageConfiguration) -> AppEnvironment {
-        let store = ConfigStore(fileURL: FileManager.default.temporaryDirectory
+    static func makeEnvironment(_ configuration: MirageConfiguration, store: ConfigStore? = nil) -> AppEnvironment {
+        let store = store ?? ConfigStore(fileURL: FileManager.default.temporaryDirectory
             .appendingPathComponent("mirage-snapshots-\(UUID().uuidString)/configuration.json"))
         let manager = DisplayManager(store: store, configuration: configuration, isPreview: true)
         let actions = AppActions()
@@ -140,7 +140,7 @@ enum Snapshots {
                               updates: updates)
     }
 
-    private static func capture(_ window: NSWindow, to url: URL) {
+    static func capture(_ window: NSWindow, to url: URL) {
         window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
         window.alphaValue = 0
         window.orderFrontRegardless()

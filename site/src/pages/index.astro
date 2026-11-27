@@ -1,0 +1,373 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuDemo from '../components/MenuDemo.astro';
+import VideoSlot from '../components/VideoSlot.astro';
+import DownloadCTA from '../components/DownloadCTA.astro';
+import Shot from '../components/Shot.astro';
+import { icon } from '../lib/icons';
+import { latestRelease, url, versionLine } from '../lib/site';
+
+const release = await latestRelease();
+
+const editorPoints = [
+  { icon: 'layout-grid', title: 'Presets or any size', text: '16:9, 16:10, ultrawide, 4:3, 3:2, square and portrait presets, or type the size you want. Each display keeps its own settings.' },
+  { icon: 'scan-eye', title: 'HiDPI (Retina)', text: '1920 × 1080 HiDPI renders 3840 × 2160 pixels, so text and images stay sharp.' },
+  { icon: 'monitor-play', title: 'Preview window', text: 'See what’s on a virtual display from your own screen. It needs Screen Recording permission.' },
+];
+
+const options = [
+  { icon: 'scaling', title: 'Resolution', text: 'A “looks like” size in points, landscape or portrait, HiDPI at 2x, extra sizes of any shape, and optional scaled sizes from 50% to 150%.' },
+  { icon: 'gauge', title: 'Refresh rate', text: 'A default rate plus any extra rates to offer, from 24 to 240 Hz.' },
+  { icon: 'ruler', title: 'Physical size', text: 'A diagonal in inches, which sets the millimetres and pixels per inch the display reports.' },
+  { icon: 'palette', title: 'Color', text: 'sRGB, Display P3, Rec. 2020, Adobe RGB, or custom primaries and white point.' },
+  { icon: 'layout-panel-left', title: 'Arrangement', text: 'Left, right, above or below the main display. Mirror in either direction, or make it the main display so the menu bar and Dock move to it.' },
+  { icon: 'power', title: 'Startup and power', text: 'Connect when Mirage starts, and choose whether the display counts for Keep Awake.' },
+  { icon: 'fingerprint', title: 'Identity', text: 'A vendor, product and serial number that stay the same, so macOS remembers the display’s arrangement and color profile. Generate a new one any time.' },
+];
+
+const livePoints = [
+  { icon: 'zap', title: 'Live where it can', text: 'Sizes, HiDPI and refresh rates change on the running display, and so do its position and mirroring.' },
+  { icon: 'refresh-cw', title: 'Reconnects where it must', text: 'A new name, color, physical size or identity, or a size bigger than the display started with, reconnects it.' },
+  { icon: 'undo-2', title: 'Falls back safely', text: 'If an applied change can’t be used, the display comes back with its previous settings.' },
+  { icon: 'mouse-pointer-click', title: 'Modes from the menu bar', text: 'Switch the running mode from the menu, and Make Default when you want the display to start that way every time.' },
+];
+
+const awakePoints = [
+  { icon: 'sun', title: 'Displays and Mac, or the Mac only', text: 'Stop idle sleep for both, or keep the Mac running and let the screens sleep.' },
+  { icon: 'monitor-check', title: 'Any display, or the ones you choose', text: 'Count every virtual display, or only the displays you pick.' },
+  { icon: 'battery-medium', title: 'Pause on battery', text: 'Optionally let the Mac sleep as usual while it isn’t plugged in.' },
+  { icon: 'terminal', title: 'Easy to check', text: 'The status shows in the window and the menu bar, and the assertion is listed by pmset -g assertions.' },
+];
+
+const generalPoints = [
+  { icon: 'log-in', title: 'Start at login', text: 'Virtual displays exist only while Mirage runs. Starting at login brings them back after a restart.' },
+  { icon: 'import', title: 'Import from BetterDisplay', text: 'Mirage finds BetterDisplay’s virtual screens and recreates them with their own identity, so both apps can run side by side while you switch.' },
+  { icon: 'bell', title: 'Tells you about updates', text: 'Once a day it asks GitHub whether a newer release exists. It never downloads or installs anything, and you can turn it off.' },
+];
+
+const uses = [
+  { icon: 'laptop', title: 'A closed-lid or headless Mac', text: 'Reach it with Screen Sharing, Parsec or another remote app and work at the size you want. A closed-lid Mac on power stays awake while a display is connected, and a virtual display counts.', link: { href: 'docs/remote-mac/', label: 'Closed-lid and remote Macs' } },
+  { icon: 'video', title: 'Streaming and recording', text: 'Give OBS or a streaming app a screen with a fixed resolution and refresh rate, separate from the one you work on.' },
+  { icon: 'monitor-up', title: 'HiDPI for a monitor', text: 'Show a HiDPI virtual display on a monitor through mirroring, for sharp Retina-style scaling or a resolution the monitor doesn’t offer.' },
+  { icon: 'app-window', title: 'Testing at sizes you don’t own', text: 'See how an app or a website looks on an ultrawide, a portrait screen or a 5K display without buying one.' },
+];
+
+const safety = [
+  { icon: 'rotate-ccw', title: 'Brings displays back', text: 'If macOS removes a display, after a WindowServer restart for example, Mirage reconnects it: quickly at first, then once a minute. Displays set to connect when Mirage starts are retried for as long as Mirage runs.' },
+  { icon: 'shield-alert', title: 'Asks before you lose the picture', text: 'Disconnecting or deleting the only screen the Mac is showing asks first, and so does quitting while displays are connected.' },
+  { icon: 'copy-check', title: 'One copy at a time', text: 'Opening Mirage while it’s already running brings the running copy forward, so two copies never drive the same displays.' },
+  { icon: 'shield-check', title: 'Nothing leaves your Mac', text: 'No account, analytics or server. The only network request is the update check, daily or when you click Check Now, which asks GitHub for the latest release.' },
+];
+
+const limits = [
+  { icon: 'key-round', text: 'Mirage uses a private macOS API for virtual displays, as other virtual-display apps without a driver do. A future macOS could change it. Mirage checks at launch and says if it’s unavailable.' },
+  { icon: 'power-off', text: 'Virtual displays exist only while Mirage runs. Quitting asks first, then removes them, and their windows move to your other displays.' },
+  { icon: 'moon', text: 'Keep Awake prevents idle sleep only. Choosing Sleep, or closing the lid on battery power, still sleeps the Mac.' },
+  { icon: 'arrow-right-left', text: 'If you reach a closed-lid Mac remotely, switch from another virtual-display app while you’re at the Mac. For a moment there may be no display at all.' },
+  { icon: 'video', text: 'The preview window’s Screen Recording permission is tied to the exact build, so macOS asks again after an update.' },
+  { icon: 'rotate-cw-square', text: 'On macOS 27 the API’s rotation setting has no effect, so Mirage makes portrait displays by swapping width and height.' },
+  { icon: 'store', text: 'Mirage isn’t sandboxed, because the API isn’t available to sandboxed apps, so it can’t be in the Mac App Store. It’s ad-hoc signed and not notarized.' },
+  { icon: 'cpu', text: 'The app is universal. It has been tested on Apple silicon; Intel hasn’t been tested yet.' },
+];
+---
+<Base path="">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Free and open source · macOS 14+</span>
+        <h1>Displays that <span class="ghost">aren’t there.</span></h1>
+        <p class="hero-lead">
+          Mirage is a small menu bar app that creates virtual displays macOS treats as real monitors. Pick any size,
+          HiDPI and 24 to 240 Hz, then arrange, mirror, share or stream them.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href={release.zipUrl} data-download>
+            <span set:html={icon('download', 18)} /> Download for Mac
+          </a>
+          <a class="btn btn-secondary btn-lg" href={url('docs/')}>Read the guide</a>
+        </div>
+        <p class="hero-meta">
+          <span data-download-version>{versionLine(release)}</span>
+          <span aria-hidden="true">·</span>
+          <a href={url('download/')}>Install steps</a>
+        </p>
+      </div>
+      <div class="hero-demo">
+        <MenuDemo />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="video-title">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">See it work</span>
+        <h2 class="section-title" id="video-title">A quick look at Mirage</h2>
+      </div>
+      <div class="video-one">
+        <VideoSlot file="promo.mp4" poster="promo-poster.webp" title="Mirage promo" caption={'The short version. Music: "Cipher" by Kevin MacLeod (incompetech.com), CC BY 4.0.'} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="editor-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">The display editor</span>
+        <h2 class="section-title" id="editor-title">Make the display you need</h2>
+        <p class="section-lead">Every virtual display has its own page: what it is, whether it’s connected, the mode it’s running, and all of its settings. One switch connects it.</p>
+      </div>
+      <div class="split">
+        <figure class="split-shot">
+          <Shot name="studio" width={1880} height={1360} alt="Mirage's window with the Studio display selected: 1920 × 1080 HiDPI at 60 Hz, connected as display 9, with its running mode, preview button and resolution settings" />
+        </figure>
+        <ul class="points" role="list">
+          {editorPoints.map((p) => (
+            <li>
+              <span class="point-icon" set:html={icon(p.icon, 18)} />
+              <div><h3>{p.title}</h3><p>{p.text}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="options-title">
+    <div class="container options">
+      <div class="options-copy">
+        <div class="section-head">
+          <span class="eyebrow">Every option</span>
+          <h2 class="section-title" id="options-title">Everything a real monitor reports</h2>
+          <p class="section-lead">Sizes, refresh rates, physical size, color and arrangement, all on one page and all saved per display.</p>
+        </div>
+        <ul class="option-list" role="list">
+          {options.map((o) => (
+            <li>
+              <span class="point-icon" set:html={icon(o.icon, 18)} />
+              <div><h3>{o.title}</h3><p>{o.text}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <figure class="options-shot">
+        <Shot name="options" width={1378} height={3374} alt="The full display editor for Studio: running display, resolution, refresh rates from 24 to 240 Hz with 60 and 120 Hz chosen, physical size of 20.2 inches, sRGB color, arrangement, startup and power, and identity" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="live-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Live changes</span>
+        <h2 class="section-title" id="live-title">Change it while it runs</h2>
+        <p class="section-lead">Edits to a connected display wait in an Apply bar, so you can make several and apply them together, or revert them.</p>
+      </div>
+      <div class="split flip">
+        <figure class="split-shot">
+          <Shot name="pending" width={1880} height={1360} alt="The Studio display with a pending change to 120 Hz: a bar reads Changes not applied yet, Applies to the running display without reconnecting it, with Revert and Apply buttons" />
+        </figure>
+        <ul class="points" role="list">
+          {livePoints.map((p) => (
+            <li>
+              <span class="point-icon" set:html={icon(p.icon, 18)} />
+              <div><h3>{p.title}</h3><p>{p.text}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="awake-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Keep Awake</span>
+        <h2 class="section-title" id="awake-title">Screens that stay on while it matters</h2>
+        <p class="section-lead">A separate switch stops the displays from sleeping while a virtual display is connected, so streams, recordings and remote sessions don’t go dark.</p>
+      </div>
+      <div class="split">
+        <figure class="split-shot">
+          <Shot name="keep-awake-chosen" width={1880} height={1800} alt="Mirage's Keep Awake page: Prevent display sleep is on and keeping displays awake for Studio and Portrait, with Displays and Mac chosen and only chosen displays counting" />
+        </figure>
+        <ul class="points" role="list">
+          {awakePoints.map((p) => (
+            <li>
+              <span class="point-icon" set:html={icon(p.icon, 18)} />
+              <div><h3>{p.title}</h3><p>{p.text}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="general-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">General</span>
+        <h2 class="section-title" id="general-title">Set it up once</h2>
+        <p class="section-lead">Start at login, bring your displays over from BetterDisplay, and hear about new releases.</p>
+      </div>
+      <div class="split flip">
+        <figure class="split-shot">
+          <Shot name="general" width={1880} height={1520} alt="Mirage's General page: Start Mirage at login, Import virtual screens from BetterDisplay, automatic update checks, and About with the version and settings file" />
+        </figure>
+        <ul class="points" role="list">
+          {generalPoints.map((p) => (
+            <li>
+              <span class="point-icon" set:html={icon(p.icon, 18)} />
+              <div><h3>{p.title}</h3><p>{p.text}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="uses-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">What it’s for</span>
+        <h2 class="section-title" id="uses-title">A monitor wherever you need one</h2>
+        <p class="section-lead">macOS treats a virtual display as a real monitor. You can arrange it, mirror it, record it, and share or stream it with Screen Sharing, Parsec, OBS and similar tools.</p>
+      </div>
+      <ul class="card-grid" role="list">
+        {uses.map((u) => (
+          <li class="use card">
+            <span class="feature-icon" set:html={icon(u.icon, 20)} />
+            <h3>{u.title}</h3>
+            <p>{u.text}</p>
+            {u.link && <a class="use-link" href={url(u.link.href)}>{u.link.label} <span set:html={icon('arrow-right', 15)} /></a>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="safety-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Safety</span>
+        <h2 class="section-title" id="safety-title">Careful with a Mac you can’t see</h2>
+        <p class="section-lead">A virtual display can be the only screen a remote Mac has. Mirage is built not to take it away by accident.</p>
+      </div>
+      <ul class="card-grid" role="list">
+        {safety.map((s) => (
+          <li class="use card">
+            <span class="feature-icon" set:html={icon(s.icon, 20)} />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="limits-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Good to know</span>
+        <h2 class="section-title" id="limits-title">The limits, up front</h2>
+      </div>
+      <ul class="limits" role="list">
+        {limits.map((l) => (
+          <li>
+            <span class="limit-icon" set:html={icon(l.icon, 18)} />
+            <p>{l.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="limits-more"><a href={url('docs/troubleshooting/')}>Troubleshooting and limits</a> has the details.</p>
+    </div>
+  </section>
+
+  <DownloadCTA />
+</Base>
+
+<style>
+  .hero { padding: 72px 0 64px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(42px, 6vw, 66px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
+  /* "aren't there." sits in a dashed outline, like the virtual display in Mirage's icon */
+  .ghost {
+    display: inline-block; white-space: nowrap; line-height: 1.02; padding: 0.02em 0.12em 0.07em; margin: 0.1em 0 0 -0.06em;
+    border-radius: 0.16em; border: 0.05em dashed var(--ghost-line, #d9960f);
+  }
+  :global(:root[data-theme="dark"]) .ghost { --ghost-line: #ffbe36; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme="light"])) .ghost { --ghost-line: #ffbe36; } }
+  .hero-lead { margin-top: 22px; font-size: 19px; line-height: 1.6; color: var(--text-2); max-width: 540px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 16px; font-size: 14.5px; color: var(--text-3); }
+  @media (max-width: 1100px) {
+    .hero { padding: 52px 0 40px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+    .hero-copy { text-align: center; }
+    .hero-lead { margin-left: auto; margin-right: auto; }
+    .hero-actions, .hero-meta { justify-content: center; }
+  }
+  @media (max-width: 480px) {
+    .hero-actions .btn { width: 100%; }
+  }
+
+  .video-one { max-width: 880px; margin: 0 auto; }
+
+  .alt { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  /* screenshot + points */
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
+  .split.flip { grid-template-columns: 300px minmax(0, 1fr); }
+  .split.flip .split-shot { order: 2; }
+  .split-shot { margin: 0; max-width: 940px; }
+  .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; align-content: start; }
+  .points li, .option-list li { display: flex; gap: 14px; align-items: flex-start; }
+  .point-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0;
+    border-radius: 10px; background: var(--pill); color: var(--pill-fg); box-shadow: var(--shadow-sm);
+  }
+  .point-icon :global(svg) { width: 18px; height: 18px; display: block; }
+  .points h3, .option-list h3 { font-size: 16.5px; font-weight: 680; line-height: 1.35; padding-top: 1px; }
+  .points p, .option-list p { margin-top: 4px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+  @media (max-width: 960px) {
+    .split, .split.flip { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .split.flip .split-shot { order: 0; }
+    .points { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 32px; }
+  }
+
+  /* every option: list + the tall editor */
+  .options { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 56px; align-items: start; }
+  .option-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+  .options-shot { margin: 0; }
+  @media (max-width: 900px) {
+    .options { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .option-list { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 32px; }
+    .options-shot { width: 100%; max-width: 460px; margin: 0 auto; }
+  }
+
+  /* cards */
+  .card-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 680px) { .card-grid { grid-template-columns: minmax(0, 1fr); } }
+  .use { padding: 24px 24px 26px; display: flex; flex-direction: column; align-items: flex-start; }
+  .use h3 { font-size: 17px; font-weight: 680; margin-top: 14px; }
+  .use p { margin-top: 6px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+  .use-link { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; text-decoration: none; }
+  .use-link:hover { text-decoration: underline; }
+  .use-link :global(svg) { display: block; }
+  .feature-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 11px;
+    background: var(--pill); color: var(--pill-fg); box-shadow: var(--shadow-sm);
+  }
+  .feature-icon :global(svg) { width: 20px; height: 20px; display: block; }
+
+  /* good to know */
+  .limits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+  @media (max-width: 760px) { .limits { grid-template-columns: minmax(0, 1fr); } }
+  .limits li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .limit-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: 9px; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  }
+  .limit-icon :global(svg) { width: 18px; height: 18px; display: block; }
+  .limits p { color: var(--text-2); font-size: 15px; line-height: 1.6; padding-top: 5px; }
+  .limits-more { margin-top: 24px; color: var(--text-2); font-size: 15px; }
+</style>

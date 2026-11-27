@@ -8,6 +8,19 @@ macOS treats a virtual display as a real monitor. You can arrange it, mirror it,
 Screen Sharing, Parsec, OBS and similar tools. That's useful on a headless or closed-lid Mac, for streaming one screen
 at a fixed resolution, for giving a monitor HiDPI scaling, or for testing apps at sizes you don't own.
 
+**Website:** [saibarathr.github.io/mirage](https://saibarathr.github.io/mirage/): download, install steps and the
+[guides](https://saibarathr.github.io/mirage/docs/), including
+[closed-lid and remote Macs](https://saibarathr.github.io/mirage/docs/remote-mac/).
+
+[![Mirage promo video: virtual displays for your Mac](docs/images/promo-poster.jpg)](https://saibarathr.github.io/mirage/#video-title)
+
+▶ Watch the [33-second promo](https://saibarathr.github.io/mirage/media/promo.mp4) or the
+[46-second walkthrough](https://saibarathr.github.io/mirage/media/demo.mp4) (install, create a display, the menu bar,
+Keep Awake, start at login).
+
+<sub>Promo music: "Cipher" by Kevin MacLeod (incompetech.com), licensed under
+[Creative Commons: By Attribution 4.0](http://creativecommons.org/licenses/by/4.0/).</sub>
+
 ![Mirage's display editor](docs/images/studio-light.png)
 
 ## Features
@@ -92,6 +105,7 @@ swift test                                  # core logic (MirageCore)
 .build/debug/Mirage --selftest              # end-to-end check on this Mac (see below)
 .build/debug/Mirage --selftest-arrangement  # mirroring and main display (moves the main display briefly)
 .build/debug/Mirage --render-ui /tmp/ui     # renders the window to PNGs, light and dark
+dist/Mirage.app/Contents/MacOS/Mirage --render-docs /tmp/docs   # clean screens for the website and videos
 ./scripts/build-app.sh --native             # quick single-architecture bundle
 ```
 

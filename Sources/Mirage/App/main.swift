@@ -9,6 +9,7 @@ let usage = """
                                   mirroring and main display with two temporary displays;
                                   briefly moves the main display, then restores it
       Mirage --render-ui <dir>    render the window to PNGs (light and dark) in <dir>
+      Mirage --render-docs <dir>  render clean screens for the website and videos
       Mirage --version            print the version
       Mirage --help               show this help
     """
@@ -32,6 +33,13 @@ case "--render-ui":
     }
     let directory = URL(fileURLWithPath: arguments[index + 1], isDirectory: true)
     MainActor.assumeIsolated { Snapshots.run(directory: directory) }
+case "--render-docs":
+    guard let index = arguments.firstIndex(of: "--render-docs"), index + 1 < arguments.count else {
+        print(usage)
+        exit(2)
+    }
+    let directory = URL(fileURLWithPath: arguments[index + 1], isDirectory: true)
+    MainActor.assumeIsolated { DocsRenders.run(directory: directory) }
 case "--help":
     print(usage)
 case "--version":

@@ -37,7 +37,11 @@ final class LaunchAtLogin: ObservableObject {
 
     /// Login items point at the app's current location; one launched from a
     /// build folder or a disk image won't be there after a restart.
+    /// Documentation renders draw the app as a user who installed it sees it.
+    static var rendersAsInstalled = false
+
     var isInApplicationsFolder: Bool {
+        if Self.rendersAsInstalled { return true }
         let path = Bundle.main.bundleURL.standardizedFileURL.path
         return path.hasPrefix("/Applications/") || path.hasPrefix(NSHomeDirectory() + "/Applications/")
     }

@@ -1,0 +1,163 @@
+---
+// A static HTML/CSS model of Mirage's menu bar menu (StatusItemController.swift), with the running display's mode
+// submenu open. It follows the page's light/dark theme like the real menu follows the system. Wide enough, the
+// submenu opens to the left of the menu, as it does next to the right edge of the screen; in a narrow column it
+// sits below the menu instead, so nothing overlaps.
+import StatusGlyph from './StatusGlyph.astro';
+import { icon } from '../lib/icons';
+
+type Row =
+  | { kind: 'sep' }
+  | { kind: 'header' | 'item'; text: string; checked?: boolean; indent?: boolean; submenu?: boolean; key?: string; active?: boolean };
+
+const menu: Row[] = [
+  { kind: 'header', text: 'Virtual Displays' },
+  { kind: 'item', text: 'Studio', checked: true },
+  { kind: 'item', text: '1920 × 1080 HiDPI · 60 Hz', indent: true, submenu: true, active: true },
+  { kind: 'item', text: 'Stream 4K' },
+  { kind: 'sep' },
+  { kind: 'item', text: 'New Virtual Display', submenu: true },
+  { kind: 'sep' },
+  { kind: 'item', text: 'Prevent Display Sleep', checked: true },
+  { kind: 'header', text: 'Keeping displays awake', indent: true },
+  { kind: 'sep' },
+  { kind: 'item', text: 'Open Mirage…', key: '⌘,' },
+  { kind: 'item', text: 'Quit Mirage', key: '⌘Q' },
+];
+
+const modes: Row[] = [
+  { kind: 'header', text: 'HiDPI' },
+  { kind: 'item', text: '2400 × 1350 HiDPI · 60 Hz', indent: true },
+  { kind: 'item', text: '1920 × 1080 HiDPI · 60 Hz', indent: true, checked: true },
+  { kind: 'item', text: '1920 × 1080 HiDPI · 120 Hz', indent: true },
+  { kind: 'item', text: '1440 × 810 HiDPI · 60 Hz', indent: true },
+  { kind: 'item', text: '1200 × 675 HiDPI · 60 Hz', indent: true },
+  { kind: 'header', text: '1x' },
+  { kind: 'item', text: '3840 × 2160 · 60 Hz', indent: true },
+  { kind: 'item', text: '1920 × 1080 · 60 Hz', indent: true },
+  { kind: 'sep' },
+  { kind: 'item', text: 'Open Preview' },
+  { kind: 'item', text: 'Edit “Studio”…' },
+];
+
+const check = icon('check', 13);
+const chevron = icon('chevron-right', 13);
+const label =
+  'Mirage’s menu bar menu. Under Virtual Displays, Studio is checked because it is connected, and its current mode, ' +
+  '1920 × 1080 HiDPI at 60 Hz, is open on a submenu listing the HiDPI and 1x modes, Open Preview and Edit “Studio”. ' +
+  'Stream 4K is not connected. Then New Virtual Display, Prevent Display Sleep (checked, keeping displays awake), ' +
+  'Open Mirage and Quit Mirage.';
+---
+<figure class="mdemo">
+  <div class="m-desk" role="img" aria-label={label}>
+    <div class="m-bar">
+      <span class="m-apps"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span></span>
+      <span class="m-status">
+        <span class="m-item is-open"><StatusGlyph state="awake" size={20} /></span>
+        <span class="m-item" set:html={icon('wifi', 15)} />
+        <span class="m-item" set:html={icon('battery-full', 17)} />
+        <span class="m-clock">Thu 9:41</span>
+      </span>
+    </div>
+    <div class="m-menus">
+      <div class="m-menu m-main">
+        <ul class="m-list" role="list">
+          {menu.map((r) => r.kind === 'sep' ? <li class="m-sep" /> : (
+            <li class:list={['m-row', r.kind === 'header' && 'is-dim', r.indent && 'is-indent', r.active && 'is-active']}>
+              {r.checked && <span class="m-check" set:html={check} />}
+              <span class="m-text">{r.text}</span>
+              {r.key && <span class="m-key">{r.key}</span>}
+              {r.submenu && <span class="m-chev" set:html={chevron} />}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="m-menu m-sub">
+        <ul class="m-list" role="list">
+          {modes.map((r) => r.kind === 'sep' ? <li class="m-sep" /> : (
+            <li class:list={['m-row', r.kind === 'header' && 'is-dim', r.indent && 'is-indent']}>
+              {r.checked && <span class="m-check" set:html={check} />}
+              <span class="m-text">{r.text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    <ul class="legend" role="list">
+      <li><StatusGlyph state="idle" size={20} /> Nothing connected</li>
+      <li><StatusGlyph state="connected" size={20} /> A display is connected</li>
+      <li><StatusGlyph state="awake" size={20} /> Keep Awake is on</li>
+    </ul>
+  </figcaption>
+</figure>
+
+<style>
+  .mdemo { margin: 0 auto; width: 100%; max-width: 600px; container-type: inline-size; }
+  .m-desk {
+    --desk: #e7e5e2; --bar: #f6f5f3; --bar-line: #d6d3cf; --menu: #fbfbfa; --menu-line: rgb(0 0 0 / 0.13);
+    --m-text: #1d1d1f; --m-dim: #85858a; --m-sep: #e0deda; --m-open: rgb(0 0 0 / 0.11);
+    background: var(--desk); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lg);
+    color: var(--m-text); font: 13px/1 var(--font); -webkit-user-select: none; user-select: none;
+  }
+  :global(:root[data-theme="dark"]) .m-desk {
+    --desk: #1b1b1b; --bar: #292929; --bar-line: #383838; --menu: #2c2c2c; --menu-line: rgb(255 255 255 / 0.14);
+    --m-text: #f2f2f2; --m-dim: #929297; --m-sep: #414141; --m-open: rgb(255 255 255 / 0.17);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .m-desk {
+      --desk: #1b1b1b; --bar: #292929; --bar-line: #383838; --menu: #2c2c2c; --menu-line: rgb(255 255 255 / 0.14);
+      --m-text: #f2f2f2; --m-dim: #929297; --m-sep: #414141; --m-open: rgb(255 255 255 / 0.17);
+    }
+  }
+
+  /* menu bar */
+  .m-bar {
+    display: flex; align-items: center; gap: 16px; height: 32px; padding: 0 10px 0 16px;
+    background: var(--bar); border-bottom: 1px solid var(--bar-line);
+  }
+  .m-apps { display: flex; gap: 15px; min-width: 0; overflow: hidden; white-space: nowrap; font-weight: 500; }
+  .m-apps b { font-weight: 700; }
+  .m-status { display: flex; align-items: center; gap: 2px; margin-left: auto; flex-shrink: 0; }
+  .m-item { display: inline-flex; align-items: center; justify-content: center; height: 24px; min-width: 30px; padding: 0 5px; border-radius: 6px; }
+  .m-item :global(svg) { display: block; }
+  .m-item.is-open { background: var(--m-open); }
+  .m-clock { padding: 0 4px 0 8px; font-weight: 500; white-space: nowrap; }
+  @container (max-width: 430px) { .m-apps span { display: none; } }
+
+  /* menus: stacked by default, side by side when there's room */
+  .m-menus { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; padding: 4px 10px 22px; }
+  .m-menu {
+    background: var(--menu); border: 1px solid var(--menu-line); border-radius: 10px; padding: 5px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 12px 30px -12px rgb(0 0 0 / 0.4);
+  }
+  .m-main { width: 268px; }
+  .m-sub { width: 250px; margin-right: 18px; }
+  @container (min-width: 548px) {
+    .m-menus { flex-direction: row; justify-content: flex-end; align-items: flex-start; gap: 4px; }
+    /* the submenu's first row lines up with the open item: menu padding + two rows, less its own padding */
+    .m-sub { order: -1; margin: 48px 0 0; }
+  }
+  @container (max-width: 320px) { .m-main, .m-sub { width: 100%; margin-right: 0; } }
+
+  .m-list { list-style: none; margin: 0; padding: 0; }
+  .m-row { position: relative; display: flex; align-items: center; height: 24px; padding: 0 10px 0 24px; border-radius: 5px; white-space: nowrap; }
+  .m-row.is-indent { padding-left: 38px; }
+  .m-row.is-dim { color: var(--m-dim); }
+  .m-row.is-active { background: var(--amber); color: #1c1917; }
+  .m-check { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); display: flex; }
+  .m-check :global(svg) { width: 13px; height: 13px; stroke-width: 2.6; display: block; }
+  .m-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .m-key { margin-left: 18px; color: var(--m-dim); letter-spacing: 0.04em; }
+  .m-chev { display: flex; margin-left: 12px; margin-right: -3px; color: var(--m-dim); }
+  .m-chev :global(svg) { width: 13px; height: 13px; stroke-width: 2.2; display: block; }
+  .is-active .m-chev { color: inherit; }
+  .m-sep { height: 1px; margin: 5px 10px; background: var(--m-sep); }
+
+  /* glyph legend */
+  figcaption { margin-top: 18px; }
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 14px; color: var(--text-3); }
+  .legend li { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .legend :global(.glyph) { color: var(--text); display: block; }
+</style>

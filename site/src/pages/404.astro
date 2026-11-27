@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+<Base title="Page not found" path="404.html" description="This page doesn't exist.">
+  <section class="nf">
+    <div class="container">
+      <!-- a dashed, empty display: nothing connected here -->
+      <svg class="nf-art" viewBox="0 0 96 76" width="96" height="76" aria-hidden="true">
+        <rect x="4" y="4" width="88" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="11 7" />
+        <path d="M48 60v9M33 72h30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        <text x="48" y="41" text-anchor="middle" font-size="22" font-weight="800" fill="var(--amber-text)" font-family="-apple-system, BlinkMacSystemFont, sans-serif">404</text>
+      </svg>
+      <h1>No display connected here</h1>
+      <p>This page doesn't exist, or it moved. Try one of these instead:</p>
+      <div class="nf-links">
+        <a class="btn btn-primary" href={url()}>Home</a>
+        <a class="btn btn-secondary" href={url('download/')}>Download</a>
+        <a class="btn btn-secondary" href={url('docs/')}>Docs</a>
+        <a class="btn btn-secondary" href={url('changelog/')}>Changelog</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { padding: 96px 0 72px; text-align: center; }
+  .nf-art { display: block; margin: 0 auto 28px; color: var(--text-3); }
+  .nf h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: -0.03em; }
+  .nf p { margin-top: 14px; color: var(--text-2); font-size: 18px; }
+  .nf-links { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  @media (max-width: 720px) { .nf { padding: 64px 0 48px; } }
+</style>

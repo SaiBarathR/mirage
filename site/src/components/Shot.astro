@@ -1,0 +1,9 @@
+---
+// A screenshot rendered in light and dark (public/images/<name>-light.webp / -dark.webp). Both are in the page and
+// CSS shows the one that matches the theme.
+import { url } from '../lib/site';
+interface Props { name: string; width: number; height: number; alt: string; altDark?: string; class?: string; }
+const { name, width, height, alt, altDark, class: cls } = Astro.props;
+---
+<img class:list={['screenshot theme-light-only', cls]} src={url(`images/${name}-light.webp`)} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+<img class:list={['screenshot theme-dark-only', cls]} src={url(`images/${name}-dark.webp`)} width={width} height={height} alt={altDark ?? `${alt} (dark mode)`} loading="lazy" decoding="async" />

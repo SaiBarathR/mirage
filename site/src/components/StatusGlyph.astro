@@ -1,0 +1,26 @@
+---
+// Mirage's menu bar glyph, drawn from the same geometry as StatusIcon in StatusItemController.swift (20 × 16 pt,
+// flipped to SVG's top-left origin): a dashed monitor when nothing is connected, a filled one when a virtual
+// display is up, and a dot in the corner while Keep Awake is holding.
+interface Props { state: 'idle' | 'connected' | 'awake'; size?: number; label?: string; }
+const { state, size = 20, label } = Astro.props;
+const mask = `glyph-cut-${Math.random().toString(36).slice(2, 9)}`;
+const filled = state !== 'idle';
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+---
+<svg class="glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 16" width={size} height={size * 0.8} fill="none" stroke="currentColor" stroke-width="1.4" {...a11y}>
+  {state === 'awake' && (
+    <defs>
+      <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="16">
+        <rect width="20" height="16" fill="#fff" />
+        <circle cx="17.5" cy="2.5" r="3.6" fill="#000" />
+      </mask>
+    </defs>
+  )}
+  <g mask={state === 'awake' ? `url(#${mask})` : undefined}>
+    <rect x="2.5" y="1.5" width="15" height="10" rx="1.8" stroke-dasharray={state === 'idle' ? '2.2 1.6' : undefined} />
+    {filled && <rect x="4.9" y="3.9" width="10.2" height="5.2" rx="0.6" fill="currentColor" stroke="none" />}
+    <path d="M10 11.5V14M6.5 14.6h7" stroke-linecap="round" />
+  </g>
+  {state === 'awake' && <circle cx="17.5" cy="2.5" r="2.3" fill="currentColor" stroke="none" />}
+</svg>

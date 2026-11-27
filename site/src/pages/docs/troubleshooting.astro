@@ -1,0 +1,7 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { Content, getHeadings, frontmatter } from '../../guides/troubleshooting.md';
+---
+<Docs title={frontmatter.title} description={frontmatter.description} path="docs/troubleshooting/" headings={getHeadings()} source="site/src/guides/troubleshooting.md">
+  <Content />
+</Docs>

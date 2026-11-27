@@ -4,3 +4,7 @@ dist/
 *.xcodeproj/
 DerivedData/
 .DS_Store
+promo/
+site/node_modules/
+site/dist/
+site/.astro/

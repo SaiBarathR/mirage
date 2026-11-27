@@ -11,6 +11,10 @@ private `CGVirtualDisplay` API and keeps displays awake while one is connected.
   `--selftest-arrangement` adds mirroring and main-display checks; it moves the main display briefly.
 - UI snapshots without Screen Recording: `.build/debug/Mirage --render-ui <dir>`. Review them in light and dark, at
   the minimum window size and with tall windows, before calling UI work done.
+- Clean screens for the website and videos: `dist/Mirage.app/Contents/MacOS/Mirage --render-docs <dir>` (from the
+  bundle, so the version shows). Offscreen; touches no displays.
+- Website: `site/` (Astro, GitHub Pages via `.github/workflows/pages.yml`); see `site/README.md`.
+- Videos: an untracked Remotion project in `promo/` (gitignored, like the sibling apps); see `promo/README.md` there.
 - App bundle: `./scripts/build-app.sh` (`--native`, `--install`, `--debug`).
 - Releases: tag-driven through `.github/workflows/release.yml`; see `docs/releasing.md`. Never publish from a laptop.
 
